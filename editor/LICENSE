@@ -1,37 +1,54 @@
-MIT License
+Steinmetz Non-Commercial License (v1.0)
 
-Copyright (c) 2026 Gregor Koch (cronos3k)
+Copyright (c) 2026 Gregor Koch (cronos3k). All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license governs use of the accompanying software and associated files
+(the "Software"), including the Steinmetz pipeline and the Cube Bauhaus editor.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. GRANT — PERSONAL, EDUCATIONAL, AND RESEARCH USE
+   Permission is hereby granted, free of charge, to any individual or
+   organization to use, copy, modify, and create derivative works of the
+   Software, and to redistribute it in source or binary form, SOLELY for:
+     (a) personal, private, and hobbyist use;
+     (b) education, teaching, and coursework; and
+     (c) academic and non-commercial research, including publication of
+         research results.
+   This grant is subject to the conditions in Sections 3 and 4.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. COMMERCIAL USE REQUIRES A SEPARATE LICENSE
+   Any commercial use of the Software is NOT permitted under this license and
+   requires a separate written commercial license from the copyright holder.
+   "Commercial use" means any use that is primarily intended for or directed
+   toward commercial advantage or monetary compensation, including but not
+   limited to: use in or for a product or service that is sold, licensed, or
+   monetized; use in revenue-generating game or media production; use by or on
+   behalf of a for-profit entity in the course of its business; and offering
+   the Software (or a derivative) as a hosted or paid service.
+   To obtain a commercial license, contact: Gregor Koch
+   <gregor.koch@gmail.com>.
 
----
+3. CONDITIONS
+   (a) The above copyright notice, this license, and the following notice
+       must be included in all copies or substantial portions of the Software
+       and in any derivative works.
+   (b) Redistributions must not remove or obscure authorship or this license.
+   (c) You may not sublicense the Software except as expressly permitted here.
+   (d) Third-party components, models, assets, and services used with the
+       Software (including but not limited to TRELLIS, Hunyuan3D, Tripo3D,
+       ComfyUI, community map packages, and any model weights) are governed by
+       their own licenses; this license grants no rights to them.
 
-ACKNOWLEDGMENTS
+4. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+   FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
 
-The octree geometry algorithms, CSG editing operations, and OGZ file format
-in this project are reimplemented from Cube2/Sauerbraten by Wouter van
-Oortmerssen (zlib license). This is an independent Rust reimplementation —
-no original C++ source code is included.
+5. TERMINATION
+   Any use outside the scope of Section 1 without a separate license from the
+   copyright holder automatically terminates the rights granted here.
 
-Cube2/Sauerbraten: http://sauerbraten.org
-BananaBread (Emscripten port): https://github.com/nickshanks/BananaBread
-
-The Cube2 octree CSG system is one of the most elegant real-time geometry
-editing systems ever created. Cube Bauhaus exists to bring that technology
-to modern game engines as a standalone level design toolkit.
+For commercial licensing, contact Gregor Koch <gregor.koch@gmail.com>.

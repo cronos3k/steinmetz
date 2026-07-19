@@ -33,9 +33,10 @@ impl MapPickerState {
     }
 }
 
-/// The directory scanned for installed maps: `<manifest>/packages/base`.
+/// The directory scanned for installed maps: `<app root>/packages/base`
+/// (exe-relative for portable builds; crate dir for dev — see `crate::app_root`).
 pub fn default_map_directory() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("packages/base")
+    crate::app_root().join("packages/base")
 }
 
 /// True when `path` names an `.ogz` map file (case-insensitive extension).

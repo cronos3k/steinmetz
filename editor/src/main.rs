@@ -44,6 +44,21 @@ use cube_world::{
 
 const DETAIL_JOB_DIRECTORY_NAME: &str = "ai-detail-jobs";
 
+/// Application root. For a portable/zip build this is the directory containing
+/// the executable when it holds `packages/base`; otherwise (dev `cargo run`) it
+/// falls back to the compile-time crate directory. All map, package, and job
+/// paths resolve against this so the build runs from anywhere.
+pub(crate) fn app_root() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            if dir.join("packages/base").is_dir() {
+                return dir.to_path_buf();
+            }
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
 /// Pipeline ids currently published by the local detail service. "default"
 /// keeps the service-configured pipeline; the render-conditioned pipelines
 /// additionally consume the editor's pre-rendered condition views.
@@ -357,7 +372,7 @@ fn load_preview_from_job(
 /// List completed job directories under `ai-detail-jobs` (both the result GLB
 /// and the placement manifest present), newest first, capped for the menu.
 fn scan_recent_result_jobs() -> Vec<(String, PathBuf)> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(DETAIL_JOB_DIRECTORY_NAME);
+    let root = app_root().join(DETAIL_JOB_DIRECTORY_NAME);
     let Ok(entries) = fs::read_dir(&root) else {
         return Vec::new();
     };
@@ -506,8 +521,7 @@ fn main() {
 
     let map_path = std::env::args().nth(1).or_else(|| {
         // Default map: two_towers by cronos (Gregor Koch)
-        let default = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("packages/base/two_towers.ogz");
+        let default = app_root().join("packages/base/two_towers.ogz");
         if default.exists() {
             Some(default.display().to_string())
         } else {
@@ -2072,7 +2086,7 @@ fn snapshot_editor_world(
 }
 
 fn create_detail_job_directory() -> Result<PathBuf, String> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(DETAIL_JOB_DIRECTORY_NAME);
+    let root = app_root().join(DETAIL_JOB_DIRECTORY_NAME);
     fs::create_dir_all(&root)
         .map_err(|error| format!("could not create AI Detail job root {}: {error}", root.display()))?;
 

@@ -67,6 +67,17 @@ licenses (TRELLIS, Hunyuan3D-2, Tripo3D). Cloud generation is per-job opt-in and
 egress-gated. This repository contains the pipeline and editor **source only** —
 no model weights, no credentials, no map packages.
 
+## License
+
+**Steinmetz Non-Commercial License** — see [`LICENSE`](LICENSE).
+
+Free for **personal, educational, and research (non-commercial)** use, including
+modification and redistribution with attribution. **Commercial use requires a
+separate license** from the author: Gregor Koch <gregor.koch@gmail.com>.
+
+Third-party models, services, assets, and map packages carry their own licenses;
+this repository grants no rights to them.
+
 ## Status
 
 Hackathon project. The editor and pipeline run locally on a single RTX 3090.
