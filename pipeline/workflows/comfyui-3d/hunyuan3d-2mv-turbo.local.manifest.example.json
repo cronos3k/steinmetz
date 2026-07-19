@@ -1,0 +1,33 @@
+{
+  "schema": "comfyui-3d-workflow-manifest/v1",
+  "description": "Operator-owned pin for the native ComfyUI Hunyuan3D-2mv Turbo shape workflow. This file is a template, not a workflow or a model download instruction.",
+  "deployment_scope": "LA-local-only",
+  "comfyui": {
+    "repository": "https://github.com/Comfy-Org/ComfyUI",
+    "commit": "REPLACE_WITH_THE_SAME_40_CHARACTER_COMFYUI_GIT_SHA"
+  },
+  "model": {
+    "family": "Hunyuan3D-2mv Turbo",
+    "capability": "native ComfyUI multi-view image-to-shape; GLB geometry only",
+    "artifact_source": "https://docs.comfy.org/tutorials/3d/hunyuan3D-2",
+    "license_review": "Tencent Hunyuan 3D 2.0 Community License: do not use in the EU, UK, or South Korea. Confirm the current license and approved physical deployment location before staging weights.",
+    "artifacts": [
+      {
+        "relative_path": "models\\checkpoints\\hunyuan3d-dit-v2-mv-turbo.safetensors",
+        "sha256": "REPLACE_WITH_MANUALLY_VERIFIED_SHA256"
+      }
+    ]
+  },
+  "runtime": {
+    "gpu": "NVIDIA GeForce RTX 3090 (Ampere, 24 GB)",
+    "precision": "fp16",
+    "fp8": "disabled_on_ampere",
+    "quantization": "none until a workflow-specific, reproducible quantized build is separately validated"
+  },
+  "workflow": {
+    "path": "hunyuan3d-2mv-turbo.workflow.json",
+    "sha256": "REPLACE_WITH_EXPORTED_WORKFLOW_SHA256",
+    "output": "C:\\DEV\\ComfyUI\\output\\mesh"
+  },
+  "custom_nodes": []
+}

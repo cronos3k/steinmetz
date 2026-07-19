@@ -1,0 +1,64 @@
+# Copy to an untracked file only after exporting an API-format workflow from the
+# locally pinned ComfyUI installation.  This is intentionally not runnable as
+# checked in: every REPLACE value must be tied to the exact workflow and model
+# build that was tested on this machine.
+
+[server]
+# The gateway must never listen on a LAN/VPN address.  A separate remote worker
+# is a different deployment, with its own TLS/authentication boundary.
+host = "127.0.0.1"
+port = 8190
+data_dir = "./.comfy-detail-gateway"
+max_upload_mb = 256
+max_condition_mb = 8
+max_result_mb = 256
+
+[comfy]
+# Bare ComfyUI is loopback only too.  The gateway is the only process that may
+# access its mutable /prompt, /history, /queue, /interrupt, and /view endpoints.
+base_url = "http://127.0.0.1:8188"
+# This must be ComfyUI's actual input directory, on the filesystem visible to
+# both processes.  The gateway stages each source under meshdetail/<job-id>/.
+input_dir = "/home/gregor/src/ComfyUI/input"
+request_timeout_seconds = 30
+
+[workflow]
+# This exact string is also configured in the MeshDetail Comfy provider.  The
+# gateway rejects any different caller-supplied manifest rather than allowing a
+# request to select an arbitrary workflow, checkpoint, node graph, precision,
+# quantization, or GPU.
+manifest = "comfy-detail-workflow/v1; build=REPLACE_WITH_PINNED_BUILD_ID"
+# Export ComfyUI's API-format workflow JSON (not the UI metadata workflow),
+# save it locally, and record its SHA-256 below.  A changed file stops startup.
+template_path = "./REPLACE_WITH_WORKFLOW_API.json"
+template_sha256 = "REPLACE_WITH_64_LOWERCASE_HEX_SHA256"
+# The configured node must emit a list of normal Comfy file descriptors under
+# output_key, for example {"mesh": [{"filename":"...glb", "type":"output"}]}.
+output_node_id = "REPLACE_WITH_SAVE_GLB_NODE_ID"
+output_key = "mesh"
+adherence_mode = "direct_mesh"
+model_version = "REPLACE_WITH_IMMUTABLE_WORKER_AND_WORKFLOW_BUILD"
+
+# Leave this enabled for the Cube selection pipeline.  It prevents accidentally
+# using an image-to-3D workflow that ignores the selected mesh.  Hunyuan3D 2mv
+# is image/multiview conditioned, so it needs an explicit pinned mesh-render
+# stage before this configuration can be activated for Cube selections.
+require_source_mesh_binding = true
+
+# Bind only caller values that the reviewed workflow was designed to accept.
+# This is an example shape, not a guarantee that the named nodes exist in your
+# workflow.  No binding source can name a model/checkpoint/quantization/GPU.
+[[workflow.bindings]]
+source = "source_mesh_filename"
+node_id = "REPLACE_WITH_MESH_LOADER_NODE_ID"
+input_name = "mesh"
+
+[[workflow.bindings]]
+source = "prompt"
+node_id = "REPLACE_WITH_PROMPT_NODE_ID"
+input_name = "text"
+
+[[workflow.bindings]]
+source = "seed"
+node_id = "REPLACE_WITH_SEED_NODE_ID"
+input_name = "seed"

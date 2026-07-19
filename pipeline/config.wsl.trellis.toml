@@ -1,0 +1,49 @@
+# Working local configuration for the WSL TRELLIS variant worker on this machine.
+# The API process deliberately has no CUDA/TRELLIS dependency; it launches the
+# dedicated worker process below only while it holds the exclusive CUDA lease.
+
+[service]
+data_dir = "/home/gregor/.meshdetail-data"
+max_upload_mb = 256
+cache_enabled = true
+
+[execution]
+device_preference = ["cuda:0", "cpu"]
+# Keep 1.5 GB available for the desktop/driver and transient CUDA allocations.
+vram_reserve_mb = 1536
+
+[providers.trellis_variant]
+adapter = "subprocess"
+version = "TRELLIS@442aa1e1afb9014e80681d3bf604e8d728a86ee7; text-large@4aad9f4a110329a410974d7f41ce5333a9a1fc87"
+inputs = ["mesh_glb", "prompt", "condition_manifest"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "isolated_subprocess"
+devices = ["cuda:0"]
+exclusive_gpu = true
+# The first 1024px cube job used 16.5 GB at the device level (custom CUDA
+# allocations make this higher than PyTorch's 10.5 GB allocator metric).
+# Together with the 1.5 GB global reserve, this admits only starts with about
+# 19.5 GB free and leaves useful headroom for TRELLIS's transient allocations.
+min_vram_mb = 18432
+unload_strategy = "process_exit"
+timeout_seconds = 900
+command = ["/home/gregor/miniforge3/bin/mamba", "run", "-n", "trellis", "python", "/mnt/c/DEV/ai-detail-pipeline/workers/trellis_variant_worker.py"]
+environment = { TRELLIS_SOURCE = "/home/gregor/src/TRELLIS", TRELLIS_MODEL = "/home/gregor/models/trellis-variant-large/text-large", TRELLIS_MAX_TEXTURE_SIZE = 1024, ATTN_BACKEND = "xformers", SPCONV_ALGO = "native" }
+
+[providers.passthrough]
+adapter = "passthrough"
+version = "0.1.0"
+inputs = ["mesh_glb", "prompt"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "in_process"
+devices = ["cpu"]
+
+[pipelines.default]
+version = "0.1.0"
+provider = "trellis_variant"
+
+[pipelines.passthrough]
+version = "0.1.0"
+provider = "passthrough"

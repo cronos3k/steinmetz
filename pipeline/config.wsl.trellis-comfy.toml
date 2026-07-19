@@ -1,0 +1,120 @@
+# Working local configuration: WSL TRELLIS variant worker PLUS the opt-in local
+# ComfyUI gateway provider (render-conditioned Hunyuan3D-2mv Turbo, RTX 3090).
+# Extends config.wsl.trellis.toml; the default pipeline remains TRELLIS.
+# The API process must be started with MESHDETAIL_COMFY_LOCAL_URL set to
+# http://127.0.0.1:8190 (the versioned gateway; never raw ComfyUI on 8188).
+# Requires WSL mirrored networking so 127.0.0.1 reaches the Windows gateway.
+
+[service]
+data_dir = "/home/gregor/.meshdetail-data"
+max_upload_mb = 256
+cache_enabled = true
+
+[execution]
+device_preference = ["cuda:0", "cpu"]
+# Keep 1.5 GB available for the desktop/driver and transient CUDA allocations.
+vram_reserve_mb = 1536
+# When CUDA admission fails on insufficient free VRAM, ask the loopback
+# comfy-detail-gateway to unload warm ComfyUI models before failing the job.
+# Following the endpoint_env pattern, only the environment-variable name lives
+# here; start the API process with
+#   MESHDETAIL_GPU_RECLAIM_URL=http://127.0.0.1:8190/v1/maintenance/release-gpu
+# The URL must be loopback-only; anything else is rejected at config load.
+gpu_reclaim_url_env = "MESHDETAIL_GPU_RECLAIM_URL"
+
+[providers.trellis_variant]
+adapter = "subprocess"
+version = "TRELLIS@442aa1e1afb9014e80681d3bf604e8d728a86ee7; text-large@4aad9f4a110329a410974d7f41ce5333a9a1fc87"
+inputs = ["mesh_glb", "prompt", "condition_manifest"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "isolated_subprocess"
+devices = ["cuda:0"]
+exclusive_gpu = true
+# The first 1024px cube job used 16.5 GB at the device level (custom CUDA
+# allocations make this higher than PyTorch's 10.5 GB allocator metric).
+min_vram_mb = 18432
+unload_strategy = "process_exit"
+timeout_seconds = 900
+command = ["/home/gregor/miniforge3/bin/mamba", "run", "-n", "trellis", "python", "/mnt/c/DEV/ai-detail-pipeline/workers/trellis_variant_worker.py"]
+environment = { TRELLIS_SOURCE = "/home/gregor/src/TRELLIS", TRELLIS_MODEL = "/home/gregor/models/trellis-variant-large/text-large", TRELLIS_MAX_TEXTURE_SIZE = 1024, ATTN_BACKEND = "xformers", SPCONV_ALGO = "native" }
+
+[providers.passthrough]
+adapter = "passthrough"
+version = "0.1.0"
+inputs = ["mesh_glb", "prompt"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "in_process"
+devices = ["cpu"]
+
+# Loopback comfy-detail-gateway (Windows, 127.0.0.1:8190) in front of the
+# pinned native Hunyuan3D-2mv Turbo FP16 workflow (ComfyUI 83082a51). The
+# gateway renders front/right condition views of the staged source mesh with
+# headless Blender 5.2, binds them into the hashed workflow, and rescales the
+# ~[-1,1] output into the [-0.5,0.5] unit box (output_scale 0.5). Measured
+# worker peak was 6.45 GB device-level VRAM; 8192 MiB admission plus the
+# 1536 MiB global reserve leaves generous headroom.
+[providers.comfyui_local]
+adapter = "comfyui"
+version = "hunyuan3d-dit-v2-mv-turbo@3a761b539b29fe4ff64714813aa9560fd66f5de0; workflow=e88f4e69; comfyui=83082a51; gateway=rc2"
+inputs = ["mesh_glb", "prompt", "condition_manifest", "condition_images"]
+outputs = ["mesh_glb"]
+adherence_modes = ["render_conditioned"]
+execution_kind = "http"
+devices = ["cuda:0"]
+exclusive_gpu = true
+min_vram_mb = 8192
+endpoint_env = "MESHDETAIL_COMFY_LOCAL_URL"
+workflow_manifest = "comfy-detail-workflow/v1; build=hunyuan3d-2mv-turbo-fp16-rc2-e88f4e69-comfyui-83082a51"
+allowed_provider_options = []
+timeout_seconds = 1800
+request_timeout_seconds = 60
+poll_interval_seconds = 1
+max_result_mb = 256
+
+# Opt-in remote Tripo3D cloud provider (https://developers.tripo3d.ai).
+# Only the client-rendered condition view PNGs (front/right and any other
+# canonical side views) leave the machine; the source mesh, prompt, and
+# condition manifest are never transmitted. Jobs must set
+# routing.mode = "allow_remote" and the API process needs the key in
+# MESHDETAIL_TRIPO_API_KEY. devices = ["remote"] with min_vram_mb = 0 keeps
+# remote jobs entirely off the local CUDA lease (the resource manager
+# short-circuits egress HTTP providers to a synthetic remote device, so a
+# Tripo job can run while TRELLIS or the ComfyUI gateway holds the 3090).
+# Measured on the first funded run (2026-07-19): Tripo v3.1 already emits
+# geometry normalized to ~[-0.5, 0.5], so no output_scale is applied here —
+# with the 0.5 scale the result validated but came back at half the selection
+# size (bounds +-0.25). Only the Hunyuan/ComfyUI lane needs rescaling.
+[providers.tripo_remote]
+adapter = "tripo"
+version = "tripo-v3-multiview@v3.1-20260211; adapter=rc2"
+inputs = ["mesh_glb", "prompt", "condition_manifest", "condition_images"]
+outputs = ["mesh_glb"]
+adherence_modes = ["render_conditioned"]
+execution_kind = "http"
+devices = ["remote"]
+egress = true
+min_vram_mb = 0
+api_key_env = "MESHDETAIL_TRIPO_API_KEY"
+model = "v3.1-20260211"
+timeout_seconds = 1800
+request_timeout_seconds = 60
+poll_interval_seconds = 2
+max_result_mb = 256
+
+[pipelines.default]
+version = "0.1.0"
+provider = "trellis_variant"
+
+[pipelines.passthrough]
+version = "0.1.0"
+provider = "passthrough"
+
+[pipelines.comfyui_local]
+version = "0.1.0"
+provider = "comfyui_local"
+
+[pipelines.tripo]
+version = "0.1.0"
+provider = "tripo_remote"

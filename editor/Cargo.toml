@@ -1,0 +1,50 @@
+[workspace]
+members = [".", "crates/cube-world", "crates/bbc-renderer"]
+resolver = "2"
+
+[package]
+name = "cube-bauhaus"
+version = "0.1.0"
+edition = "2021"
+description = "Cube Bauhaus — standalone octree CSG geometry editor for any engine"
+license = "MIT"
+repository = "https://github.com/cronos3k/cube-bauhaus"
+
+[[bin]]
+name = "cube-bauhaus"
+path = "src/main.rs"
+
+[dependencies]
+cube-world   = { path = "crates/cube-world" }
+bbc-renderer = { path = "crates/bbc-renderer" }
+
+winit  = "0.29"
+egui = "0.27"
+egui-winit = "0.27"
+glam   = { version = "0.25", features = ["bytemuck"] }
+tracing            = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+bytemuck = { version = "1.14", features = ["derive"] }
+clap = { version = "4.4", features = ["derive"] }
+image = { version = "0.24", default-features = false, features = ["png", "jpeg"] }
+rfd = "0.14"
+zip = { version = "0.6", default-features = false, features = ["deflate"] }
+# The detail-service client is deliberately model/provider neutral.  Rustls keeps
+# the Windows editor build independent from a system OpenSSL installation.
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"          # per-map accepted-props sidecar (<mapname>.props.toml)
+tokio = { version = "1", features = ["rt-multi-thread", "time", "net"] }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package.bbc-renderer]
+opt-level = 2
+[profile.dev.package.cube-world]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"

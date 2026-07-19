@@ -1,0 +1,55 @@
+# Copy this file to a new, untracked configuration when the VPN gateway has
+# been authenticated. Do not replace config.wsl.trellis.toml or put endpoint
+# URLs, tokens, GPU UUIDs, checkpoints, or model names in this file.
+#
+# The remote gateway owns its GPU scheduler. The local HTTP adapter deliberately
+# exposes it as one logical `remote` device and sends only the versioned provider
+# contract over the approved VPN path.
+
+[service]
+data_dir = "./.meshdetail-data"
+max_upload_mb = 256
+cache_enabled = true
+
+[execution]
+device_preference = ["cuda:0", "cpu"]
+vram_reserve_mb = 1536
+
+# Keep a dependency-free local baseline as the default. Selecting the remote
+# pipeline additionally requires routing.mode = "allow_remote" in the job.
+[providers.passthrough]
+adapter = "passthrough"
+version = "0.1.0"
+inputs = ["mesh_glb", "prompt"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "in_process"
+devices = ["cpu"]
+exclusive_gpu = false
+min_vram_mb = 0
+
+# Replace only the version string with a reviewed, immutable gateway/model
+# build manifest before enabling this provider. The endpoint and token remain
+# process environment variables, never TOML values or job payload fields.
+[providers.de_gpu_gateway]
+adapter = "http"
+version = "REPLACE_WITH_GATEWAY_AND_MODEL_BUILD_MANIFEST"
+inputs = ["mesh_glb", "prompt", "condition_manifest"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh", "render_conditioned", "unconstrained"]
+execution_kind = "http"
+devices = ["remote"]
+exclusive_gpu = false
+min_vram_mb = 0
+egress = true
+endpoint_env = "MESHDETAIL_DE_GPU_GATEWAY_URL"
+api_key_env = "MESHDETAIL_DE_GPU_GATEWAY_TOKEN"
+timeout_seconds = 1800
+
+[pipelines.default]
+version = "0.1.0"
+provider = "passthrough"
+
+[pipelines.de_gpu_gateway]
+version = "REPLACE_WITH_REVIEWED_PIPELINE_VERSION"
+provider = "de_gpu_gateway"

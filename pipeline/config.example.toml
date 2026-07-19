@@ -1,0 +1,60 @@
+# Copy to config.toml (or set MESHDETAIL_CONFIG) before running the service.
+# This file deliberately contains no checkpoint paths or credentials.
+
+[service]
+data_dir = "./.meshdetail-data"
+max_upload_mb = 256
+cache_enabled = true
+
+[execution]
+# The scheduler grants one exclusive CUDA lease to heavyweight providers. CPU-only
+# preparation/validation can run without that lease.
+device_preference = ["cuda:0", "cpu"]
+vram_reserve_mb = 1536
+
+[providers.passthrough]
+adapter = "passthrough"
+version = "0.1.0"
+inputs = ["mesh_glb", "prompt"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "in_process"
+devices = ["cpu"]
+exclusive_gpu = false
+min_vram_mb = 0
+
+# A real local provider should run in its own Python/Conda environment. The
+# orchestrator writes a versioned invocation JSON and expects a result JSON;
+# see docs/PROVIDER_CONTRACT.md. Uncomment and set the command when a worker is ready.
+# [providers.trellis_variant]
+# adapter = "subprocess"
+# version = "pin-the-upstream-commit-and-checkpoint-hash"
+# inputs = ["mesh_glb", "prompt", "condition_manifest"]
+# outputs = ["mesh_glb"]
+# adherence_modes = ["direct_mesh"]
+# execution_kind = "isolated_subprocess"
+# devices = ["cuda:0"]
+# exclusive_gpu = true
+# min_vram_mb = 18432
+# command = ["/home/gregor/miniforge3/bin/mamba", "run", "-n", "trellis", "python", "/mnt/c/DEV/ai-detail-pipeline/workers/trellis_variant_worker.py"]
+# environment = { TRELLIS_SOURCE = "/home/gregor/src/TRELLIS", TRELLIS_MODEL = "/home/gregor/models/trellis-variant-large/text-large", TRELLIS_MAX_TEXTURE_SIZE = 1024, ATTN_BACKEND = "xformers", SPCONV_ALGO = "native" }
+
+# This is a deliberately opt-in egress adapter for an approved proprietary
+# hackathon model. Its URL/key remain environment variables, never config or job data.
+# [providers.proprietary]
+# adapter = "http"
+# version = "hackathon-model-version"
+# inputs = ["mesh_glb", "prompt", "condition_manifest"]
+# outputs = ["mesh_glb"]
+# adherence_modes = ["direct_mesh", "render_conditioned", "unconstrained"]
+# execution_kind = "http"
+# devices = ["remote"]
+# exclusive_gpu = false
+# min_vram_mb = 0
+# egress = true
+# endpoint_env = "MESHDETAIL_PROPRIETARY_URL"
+# api_key_env = "MESHDETAIL_PROPRIETARY_API_KEY"
+
+[pipelines.default]
+version = "0.1.0"
+provider = "passthrough"

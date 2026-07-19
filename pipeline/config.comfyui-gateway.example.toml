@@ -1,0 +1,90 @@
+# Copy this file to a new, untracked configuration only after a separately pinned
+# ComfyUI gateway worker exists. It is an opt-in example: no endpoint, token,
+# ComfyUI workflow JSON, custom-node version, model, checkpoint, or quantization
+# setting belongs in this repository's active configuration or public job request.
+
+[service]
+data_dir = "./.meshdetail-data"
+max_upload_mb = 256
+cache_enabled = true
+
+[execution]
+device_preference = ["cuda:0", "cpu"]
+vram_reserve_mb = 1536
+
+[providers.passthrough]
+adapter = "passthrough"
+version = "0.1.0"
+inputs = ["mesh_glb", "prompt"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh"]
+execution_kind = "in_process"
+devices = ["cpu"]
+
+# A loopback gateway is the only supported local ComfyUI topology. It owns the
+# ComfyUI /prompt workflow, custom nodes, model loading, output collection, and
+# cancellation. The local API sees it as a CUDA workload and holds the 3090 lease
+# while the gateway has a queued/running job.
+#
+# Set MESHDETAIL_COMFY_LOCAL_URL only in the API process environment, for example
+# to http://127.0.0.1:8190. Port 8190 is the versioned gateway; raw ComfyUI stays
+# private on 127.0.0.1:8188 and must never be used as this provider endpoint. Keep
+# its workflow manifest immutable and update it whenever
+# workflow JSON, nodes, model revisions, or quantization change.
+[providers.comfyui_local]
+adapter = "comfyui"
+version = "REPLACE_WITH_PINNED_GATEWAY_BUILD"
+inputs = ["mesh_glb", "prompt", "condition_manifest"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh", "render_conditioned", "unconstrained"]
+execution_kind = "http"
+devices = ["cuda:0"]
+exclusive_gpu = true
+# Conservative starting admission for an unmeasured 3090 workflow. Change only
+# after measuring the pinned worker's actual peak VRAM plus safe headroom.
+min_vram_mb = 18432
+endpoint_env = "MESHDETAIL_COMFY_LOCAL_URL"
+workflow_manifest = "comfy-detail-workflow/v1; build=REPLACE_WITH_IMMUTABLE_WORKFLOW_MANIFEST"
+allowed_provider_options = []
+timeout_seconds = 1800
+request_timeout_seconds = 30
+poll_interval_seconds = 1
+max_result_mb = 256
+
+# A remote gateway is intentionally a separate provider. It requires a job to set
+# routing.mode = "allow_remote", accepts only HTTPS, and receives no endpoint or
+# credential from job data. Its GPU scheduler and model processes stay on the
+# remote host. Do not deploy Hunyuan3D 2/2.1 through this German/EU provider:
+# its published license excludes EU/UK/South Korea use. Keep any Hunyuan experiment
+# LA-local only and use an independently validated EU-permitted model for this worker.
+[providers.comfyui_remote]
+adapter = "comfyui"
+version = "REPLACE_WITH_PINNED_REMOTE_GATEWAY_BUILD"
+inputs = ["mesh_glb", "prompt", "condition_manifest"]
+outputs = ["mesh_glb"]
+adherence_modes = ["direct_mesh", "render_conditioned", "unconstrained"]
+execution_kind = "http"
+devices = ["remote"]
+egress = true
+endpoint_env = "MESHDETAIL_COMFY_REMOTE_URL"
+api_key_env = "MESHDETAIL_COMFY_REMOTE_TOKEN"
+workflow_manifest = "comfy-detail-workflow/v1; build=REPLACE_WITH_IMMUTABLE_REMOTE_WORKFLOW_MANIFEST"
+allowed_provider_options = []
+timeout_seconds = 1800
+request_timeout_seconds = 30
+poll_interval_seconds = 1
+max_result_mb = 256
+
+# Keep the ordinary default non-generative until a gateway has been verified with
+# a tiny GLB and cancellation test. The Cube editor remains model-neutral.
+[pipelines.default]
+version = "0.1.0"
+provider = "passthrough"
+
+[pipelines.comfyui_local]
+version = "REPLACE_WITH_REVIEWED_PIPELINE_VERSION"
+provider = "comfyui_local"
+
+[pipelines.comfyui_remote]
+version = "REPLACE_WITH_REVIEWED_REMOTE_PIPELINE_VERSION"
+provider = "comfyui_remote"

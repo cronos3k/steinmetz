@@ -1,0 +1,102 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["70", 0],
+      "positive": ["78", 0],
+      "negative": ["65", 1],
+      "latent_image": ["66", 0],
+      "seed": 42,
+      "steps": 20,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1
+    }
+  },
+  "51": {
+    "class_type": "CLIPVisionEncode",
+    "inputs": {
+      "clip_vision": ["54", 1],
+      "image": ["56", 0],
+      "crop": "none"
+    }
+  },
+  "54": {
+    "class_type": "ImageOnlyCheckpointLoader",
+    "inputs": {
+      "ckpt_name": "hunyuan3d-dit-v2-mv-turbo.safetensors"
+    }
+  },
+  "56": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "front.png"
+    }
+  },
+  "61": {
+    "class_type": "VAEDecodeHunyuan3D",
+    "inputs": {
+      "samples": ["3", 0],
+      "vae": ["54", 2],
+      "num_chunks": 8000,
+      "octree_resolution": 256
+    }
+  },
+  "62": {
+    "class_type": "VoxelToMeshBasic",
+    "inputs": {
+      "voxel": ["61", 0],
+      "threshold": 0.6
+    }
+  },
+  "65": {
+    "class_type": "Hunyuan3Dv2ConditioningMultiView",
+    "inputs": {
+      "front": ["51", 0],
+      "right": ["81", 0]
+    }
+  },
+  "66": {
+    "class_type": "EmptyLatentHunyuan3Dv2",
+    "inputs": {
+      "resolution": 3072,
+      "batch_size": 1
+    }
+  },
+  "67": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "mesh": ["62", 0],
+      "filename_prefix": "mesh/ComfyUI"
+    }
+  },
+  "70": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": ["54", 0],
+      "shift": 1.0
+    }
+  },
+  "78": {
+    "class_type": "FluxGuidance",
+    "inputs": {
+      "conditioning": ["65", 0],
+      "guidance": 3.5
+    }
+  },
+  "81": {
+    "class_type": "CLIPVisionEncode",
+    "inputs": {
+      "clip_vision": ["54", 1],
+      "image": ["82", 0],
+      "crop": "none"
+    }
+  },
+  "82": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "right.png"
+    }
+  }
+}

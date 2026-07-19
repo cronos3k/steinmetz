@@ -1,0 +1,24 @@
+{
+  "provider_api": "detail-provider/v1",
+  "job_id": "manual-trellis-cube-benchmark",
+  "prompt": "A rugged sci-fi crate with orange safety panels, recessed bolts, seams, and subtle industrial surface detail.",
+  "seed": 42,
+  "quality_profile": "benchmark",
+  "constraints": {
+    "coordinate_space": "unit_box",
+    "envelope_padding": 0.05,
+    "max_triangles": 500000,
+    "preserve_proxy_mesh": true
+  },
+  "provider_options": {
+    "simplify": 0.95,
+    "texture_size": 1024
+  },
+  "artifact_paths": {
+    "source_mesh": "/home/gregor/benchmarks/trellis-cube/source.glb",
+    "condition_manifest": "/home/gregor/benchmarks/trellis-cube/conditions.json"
+  },
+  "device": {
+    "id": "cuda:0"
+  }
+}

@@ -1,0 +1,58 @@
+# Local, untracked gateway configuration for the verified Hunyuan3D-2mv Turbo
+# render-conditioned deployment on the RTX 3090 (2026-07-18, rc2).
+#
+# Conditioning contract: the pinned native Hunyuan3D-2mv workflow consumes
+# front/right view renders of the staged source mesh. Preferred source is
+# client-supplied renders (the Cube editor renders its own selection and
+# uploads condition_images front.png/right.png); when a caller sends none, the
+# [conditioner] fallback renders the staged GLB headlessly with Blender 5.2 and
+# verifies the hash-checked condition manifest before binding. Either way the
+# selection genuinely conditions the model, so adherence_mode is
+# render_conditioned. output_scale maps Hunyuan's ~[-1,1] normalized output
+# into the MeshDetail [-0.5,0.5] unit box.
+
+[server]
+host = "127.0.0.1"
+port = 8190
+data_dir = "./.comfy-detail-gateway"
+max_upload_mb = 256
+max_condition_mb = 8
+max_result_mb = 256
+
+[comfy]
+base_url = "http://127.0.0.1:8188"
+input_dir = "C:/DEV/ComfyUI/input"
+request_timeout_seconds = 30
+
+[conditioner]
+kind = "blender_multiview"
+blender_path = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+script_path = "C:/DEV/ai-detail-pipeline/workers/conditioners/blender_multiview_conditioner.py"
+resolution = 512
+timeout_seconds = 300
+
+[workflow]
+manifest = "comfy-detail-workflow/v1; build=hunyuan3d-2mv-turbo-fp16-rc2-e88f4e69-comfyui-83082a51"
+template_path = "C:/DEV/ai-detail-pipeline/workflows/comfyui-3d/hunyuan3d-2mv-turbo.workflow.json"
+template_sha256 = "e88f4e69cf4dc82e3bcea6c6fad4c2ccae3e7260e3dc614cef1800c536938e7d"
+output_node_id = "67"
+output_key = "3d"
+adherence_mode = "render_conditioned"
+model_version = "hunyuan3d-dit-v2-mv-turbo@3a761b539b29fe4ff64714813aa9560fd66f5de0; workflow=e88f4e69; comfyui=83082a51; gateway=rc2"
+require_source_mesh_binding = true
+output_scale = 0.5
+
+[[workflow.bindings]]
+source = "condition_image.front"
+node_id = "56"
+input_name = "image"
+
+[[workflow.bindings]]
+source = "condition_image.right"
+node_id = "82"
+input_name = "image"
+
+[[workflow.bindings]]
+source = "seed"
+node_id = "3"
+input_name = "seed"

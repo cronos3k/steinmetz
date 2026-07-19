@@ -1,0 +1,53 @@
+# ── Build output ──────────────────────────────────────────────
+/editor/target/
+/editor/target2/
+/editor/BBCtarget2/
+target/
+*.exe
+*.exe.*
+
+# ── Rust ──────────────────────────────────────────────────────
+**/*.rs.bk
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.sqlite3
+
+# ── Toolchains / SDKs (never vendored) ────────────────────────
+/editor/.local/
+/editor/.installer-cache/
+
+# ── Runtime / generated data ──────────────────────────────────
+/pipeline/.meshdetail-data/
+/pipeline/artifacts/
+/pipeline/.runtime/
+/pipeline/**/.comfy-detail-gateway/
+/editor/ai-detail-jobs/
+/editor/packages/
+/editor/screenshot_*.png
+
+# ── Models & weights (never committed) ────────────────────────
+/models/
+*.safetensors
+*.ckpt
+*.glb
+
+# ── Secrets — never commit ────────────────────────────────────
+*token*
+*secret*
+*.key
+*apikey*
+config.*.local.*
+*.local.toml
+*.local.psd1
+
+# ── OS / editor ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+.claude/
